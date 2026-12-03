@@ -105,13 +105,21 @@ class MaquinaEstaOnlineTests(TestCase):
         self.assertIsNone(ttl)
         self.assertEqual(mock_conn.call_args[0][0], ('10.0.0.9', 2222))
 
-    def test_linux_nao_usa_fallback_tcp(self):
+    def test_servidor_linux_usa_fallback_tcp_quando_ping_falha(self):
         with mock.patch('core.utils.platform.system', return_value='Linux'), \
              mock.patch('core.utils.subprocess.run',
                         return_value=_resultado_ping(returncode=1)), \
              mock.patch('core.utils.socket.create_connection') as mock_conn:
-            self.assertEqual(maquina_esta_online('10.0.0.9', 2222), (False, None))
-        mock_conn.assert_not_called()
+            self.assertEqual(maquina_esta_online('10.0.0.9', 2222), (True, None))
+        self.assertEqual(mock_conn.call_args[0][0], ('10.0.0.9', 2222))
+
+    def test_servidor_linux_offline_quando_ping_e_porta_falham(self):
+        with mock.patch('core.utils.platform.system', return_value='Linux'), \
+             mock.patch('core.utils.subprocess.run',
+                        return_value=_resultado_ping(returncode=1)), \
+             mock.patch('core.utils.socket.create_connection',
+                        side_effect=OSError('recusada')):
+            self.assertEqual(maquina_esta_online('10.0.0.9'), (False, None))
 
     def test_windows_offline_quando_ping_e_porta_falham(self):
         with mock.patch('core.utils.platform.system', return_value='Windows'), \

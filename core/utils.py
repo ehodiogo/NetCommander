@@ -74,11 +74,11 @@ def porta_ssh_responde(ip, porta=PORTA_SSH_PADRAO, timeout=TIMEOUT_PORTA_SSH_SEG
 
 
 def maquina_esta_online(ip, porta_ssh=PORTA_SSH_PADRAO, sistema=None):
-    """Retorna (online, ttl) testando ping e, no Windows, a porta SSH.
+    """Retorna (online, ttl) testando ping e, se falhar, a porta SSH.
 
-    No Windows o ICMP é normalmente bloqueado pelo firewall, mesmo com o
-    OpenSSH liberado. Quando o ping falha, a porta SSH aberta é prova
-    suficiente de que a máquina está alcançável.
+    O firewall do Windows normalmente bloqueia ICMP, mesmo com o OpenSSH
+    liberado. Isso depende do sistema da máquina de destino, então a porta
+    SSH é testada em qualquer sistema do servidor.
     """
     sistema = _sistema(sistema)
 
@@ -86,7 +86,7 @@ def maquina_esta_online(ip, porta_ssh=PORTA_SSH_PADRAO, sistema=None):
     if online:
         return True, ttl
 
-    if sistema == "windows" and porta_ssh_responde(ip, porta_ssh):
+    if porta_ssh_responde(ip, porta_ssh):
         logger.info(
             "%s considerado online via porta SSH %s (ICMP bloqueado)", ip, porta_ssh
         )
