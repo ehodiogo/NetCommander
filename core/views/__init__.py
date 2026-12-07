@@ -24,5 +24,6 @@ from core.views.gerencia import (
     lista_salas,
     remover_maquina,
     sala_detail,
+    salvar_mapa_sala,
 )
 from core.views.monitor import monitor, monitor_status

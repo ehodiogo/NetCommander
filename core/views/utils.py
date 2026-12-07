@@ -75,3 +75,23 @@ def _comandos_para_json():
         }
         for c in Comando.objects.all()
     ]
+
+
+def _anexar_mapas_historico(execucoes):
+    for execucao in execucoes:
+        posicoes = execucao.sala.mapa_maquinas if execucao.sala_id else {}
+        valores = list((posicoes or {}).values())
+        if not valores:
+            execucao.mapa_grade = None
+            continue
+        linhas = max(indice // 10 for indice in valores) + 1
+        colunas = max(indice % 10 for indice in valores) + 1
+        grade = [None] * (linhas * colunas)
+        for resultado in execucao.resultados.all():
+            indice = (posicoes or {}).get(str(resultado.maquina_id))
+            if isinstance(indice, int) and 0 <= indice < 100:
+                linha, coluna = divmod(indice, 10)
+                grade[linha * colunas + coluna] = resultado
+        execucao.mapa_grade = grade
+        execucao.mapa_colunas = colunas
+    return execucoes

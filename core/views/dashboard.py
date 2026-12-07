@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 
 from core.estatisticas import LIMITE_PADRAO, estatisticas_execucoes
+from core.views.utils import _anexar_mapas_historico
 from execucoes.models import Comando, Execucao
 from maquinas.models import Maquina
 from salas.models import Sala
@@ -12,7 +13,7 @@ from salas.models import Sala
 @ensure_csrf_cookie
 @login_required
 def dashboard(request):
-    execucoes = Execucao.objects.prefetch_related('resultados__maquina').order_by('-created_at')[:5]
+    execucoes = _anexar_mapas_historico(list(Execucao.objects.select_related('sala').prefetch_related('resultados__maquina').order_by('-created_at')[:5]))
 
     resumo = [
         {

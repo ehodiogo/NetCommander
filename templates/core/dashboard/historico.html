@@ -58,6 +58,15 @@
                             </div>
                         </div>
 
+                        {% if ex.mapa_grade %}
+                        <div class="mb-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-alternar-mapa-historico="{{ ex.id }}" aria-expanded="true" aria-controls="mapa-historico-{{ ex.id }}">Ocultar mapa</button>
+                        </div>
+                        <div class="nc-mapa-grade mt-3" id="mapa-historico-{{ ex.id }}" style="--nc-mapa-colunas: {{ ex.mapa_colunas }}" role="grid" aria-label="Resultado da execução na grade da sala">
+                            {% for resultado in ex.mapa_grade %}<div class="nc-mapa-celula{% if resultado %} ocupada {{ resultado.status }}{% endif %}" role="gridcell" title="{% if resultado %}{{ resultado.maquina.nome }} · {{ resultado.status }}{% endif %}">{% if resultado %}<span>{{ resultado.maquina.nome }}<br><small>{{ resultado.status }}</small></span>{% endif %}</div>{% endfor %}
+                        </div>
+                        {% endif %}
+
                         {% for r in ex.resultados.all %}
                         <div class="mt-2 ps-2 border-start border-2
                             {% if r.status == 'sucesso' %}border-success

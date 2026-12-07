@@ -243,6 +243,25 @@ function renderizarStatus(data) {
   data.resultados.forEach((r) => {
     tabelaBody.appendChild(montarLinha(r));
   });
+  renderizarMapaResultado(data);
+}
+
+function renderizarMapaResultado(data) {
+  const mapa = el('mapa-resultado-execucao');
+  mapa.replaceChildren();
+  if (!data.mapa_linhas || !data.mapa_colunas) { mapa.classList.add('d-none'); return; }
+  mapa.classList.remove('d-none');
+  mapa.style.setProperty('--nc-mapa-colunas', data.mapa_colunas);
+  for (let linha = 0; linha < data.mapa_linhas; linha += 1) for (let coluna = 0; coluna < data.mapa_colunas; coluna += 1) {
+    const indice = linha * 10 + coluna;
+    const resultado = data.resultados.find((r) => r.indice_mapa === indice);
+    const celula = document.createElement('div');
+    celula.className = `nc-mapa-celula${resultado ? ` ocupada ${resultado.status}` : ''}`;
+    celula.setAttribute('role', 'gridcell');
+    celula.textContent = resultado ? `${resultado.maquina} · ${resultado.status}` : '';
+    if (resultado) celula.title = `${resultado.maquina}: ${resultado.status}`;
+    mapa.appendChild(celula);
+  }
 }
 
 function montarLinha(r) {

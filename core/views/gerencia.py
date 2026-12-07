@@ -1,3 +1,4 @@
+import json
 import os
 import sqlite3
 import tempfile
@@ -8,6 +9,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.csrf import ensure_csrf_cookie
 
 from core.forms import ComandoForm, MaquinaForm, SalaForm
 from execucoes.models import Comando
@@ -48,9 +50,16 @@ def criar_sala(request):
     })
 
 
+@ensure_csrf_cookie
 @login_required
 def sala_detail(request, sala_id):
-    sala = get_object_or_404(Sala, id=sala_id)
+    sala = get_object_or_404(Sala.objects.prefetch_related('maquinas'), id=sala_id)
+    maquinas = list(sala.maquinas.all().order_by('nome'))
+    posicoes = sala.mapa_maquinas or {}
+    mapa = []
+    for maquina in maquinas:
+        indice = posicoes.get(str(maquina.id))
+        mapa.append({"id": maquina.id, "nome": maquina.nome, "indice": indice})
     acoes_header = [
         {
             'url': reverse('criar_maquina_sala', args=[sala.id]),
@@ -64,7 +73,30 @@ def sala_detail(request, sala_id):
         "sala": sala,
         "subtitulo_header": f"{sala.maquinas.count()} máquinas vinculadas a este setor.",
         "acoes_header": acoes_header,
+        "mapa_json": mapa,
     })
+
+
+@login_required
+def salvar_mapa_sala(request, sala_id):
+    if request.method != 'POST':
+        return JsonResponse({"ok": False, "erros": ["Método inválido."]}, status=405)
+    sala = get_object_or_404(Sala, id=sala_id)
+    try:
+        posicoes = json.loads(request.body).get('posicoes')
+    except (json.JSONDecodeError, AttributeError, TypeError):
+        return JsonResponse({"ok": False, "erros": ["Mapa inválido."]}, status=400)
+    if not isinstance(posicoes, dict):
+        return JsonResponse({"ok": False, "erros": ["Mapa inválido."]}, status=400)
+    ids_sala = {str(pk) for pk in sala.maquinas.values_list('id', flat=True)}
+    if set(posicoes) - ids_sala:
+        return JsonResponse({"ok": False, "erros": ["O mapa contém máquinas fora desta sala."]}, status=400)
+    indices = list(posicoes.values())
+    if any(type(i) is not int or i < 0 or i >= 100 for i in indices) or len(indices) != len(set(indices)):
+        return JsonResponse({"ok": False, "erros": ["Cada máquina deve ocupar uma célula única da grade 10×10."]}, status=400)
+    sala.mapa_maquinas = posicoes
+    sala.save(update_fields=['mapa_maquinas'])
+    return JsonResponse({"ok": True, "dados": {"posicoes": posicoes}})
 
 
 @login_required

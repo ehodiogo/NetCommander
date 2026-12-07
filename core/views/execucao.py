@@ -10,7 +10,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from core.executor import EXECUCAO_TIMEOUT, executar_em_paralelo
 from core.forms import TerminalForm
 from core.utils import scan_arp
-from core.views.utils import _comandos_para_json, _resposta_bloqueio, _salas_para_json
+from core.views.utils import _anexar_mapas_historico, _comandos_para_json, _resposta_bloqueio, _salas_para_json
 from execucoes.models import Comando, Execucao
 from maquinas.models import Maquina
 from salas.models import Sala
@@ -144,12 +144,18 @@ def executar_maquina(request, maquina_id, comando_id):
 def execucao_status(request, execucao_id):
     execucao = get_object_or_404(Execucao, id=execucao_id)
     resultados = execucao.resultados.all().select_related('maquina')
+    posicoes = execucao.sala.mapa_maquinas if execucao.sala_id else {}
+    valores = list((posicoes or {}).values())
+    mapa_linhas = max((indice // 10 for indice in valores), default=-1) + 1
+    mapa_colunas = max((indice % 10 for indice in valores), default=-1) + 1
 
     dados = {
         "status": execucao.status,
         "cancelado": execucao.cancelado,
         "concluidas": execucao.concluidas,
         "total_maquinas": execucao.total_maquinas,
+        "mapa_linhas": mapa_linhas,
+        "mapa_colunas": mapa_colunas,
         "resultados": [
             {
                 "maquina": r.maquina.nome,
@@ -158,6 +164,7 @@ def execucao_status(request, execucao_id):
                 "progresso": r.progresso,
                 "os_detectado": r.os_detectado or "",
                 "output": r.output or "",
+                "indice_mapa": (execucao.sala.mapa_maquinas or {}).get(str(r.maquina_id)) if execucao.sala_id else None,
             }
             for r in resultados
         ],
@@ -198,7 +205,7 @@ def limpar_execucoes(request):
 def execucao(request):
     salas = Sala.objects.all()
     comandos = Comando.objects.all()
-    execucoes = Execucao.objects.prefetch_related('resultados__maquina').order_by('-created_at')[:5]
+    execucoes = _anexar_mapas_historico(list(Execucao.objects.select_related('sala').prefetch_related('resultados__maquina').order_by('-created_at')[:5]))
 
     acoes_header = [
         {

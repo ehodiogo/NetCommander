@@ -2,6 +2,24 @@
 
 import { fetchJSON, showToast } from './app.js';
 
+document.querySelectorAll('[data-alternar-mapa-historico]').forEach((botao) => {
+  const id = botao.dataset.alternarMapaHistorico;
+  const mapa = document.getElementById(`mapa-historico-${id}`);
+  const chave = `nc-mapa-historico-oculto-${id}`;
+  if (!mapa) return;
+  const atualizar = () => {
+    const oculto = window.localStorage.getItem(chave) === 'true';
+    mapa.classList.toggle('d-none', oculto);
+    botao.textContent = oculto ? 'Mostrar mapa' : 'Ocultar mapa';
+    botao.setAttribute('aria-expanded', String(!oculto));
+  };
+  botao.addEventListener('click', () => {
+    window.localStorage.setItem(chave, String(window.localStorage.getItem(chave) !== 'true'));
+    atualizar();
+  });
+  atualizar();
+});
+
 const iconeHistorico = document.getElementById('iconeHistorico');
 const historicoCollapse = document.getElementById('historicoCollapse');
 

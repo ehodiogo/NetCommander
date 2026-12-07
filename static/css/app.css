@@ -372,3 +372,14 @@ code {
 .nc-progress-count {
   font-variant-numeric: tabular-nums;
 }
+/* Mapa de computadores da sala */
+.nc-mapa-grade { display: grid; grid-template-columns: repeat(var(--nc-mapa-colunas, 10), minmax(0, 1fr)); gap: var(--nc-space-1); }
+.nc-mapa-celula { min-width: 0; min-height: 3.4rem; border: 1px solid var(--nc-border); border-radius: var(--nc-radius-sm); background: var(--nc-bg-inset); display: flex; align-items: center; justify-content: center; padding: var(--nc-space-1); text-align: center; color: var(--nc-text-muted); font-size: .68rem; overflow-wrap: anywhere; }
+.nc-mapa-celula.ocupada { color: var(--nc-text); border-color: var(--nc-border-strong); }
+.nc-mapa-celula.arrastavel { cursor: grab; }
+.nc-mapa-celula.sucesso { background: color-mix(in srgb, var(--nc-success) 25%, var(--nc-bg-inset)); border-color: var(--nc-success); }
+.nc-mapa-celula.erro, .nc-mapa-celula.offline, .nc-mapa-celula.cancelado { background: color-mix(in srgb, var(--nc-danger) 25%, var(--nc-bg-inset)); border-color: var(--nc-danger); }
+.nc-mapa-celula.pendente, .nc-mapa-celula.em_andamento { border-color: var(--nc-warning); }
+.nc-mapa-grade.modo-edicao .nc-mapa-celula { min-height: 4.4rem; border-style: dashed; }
+.nc-mapa-pendente { border: 1px solid var(--nc-border); border-radius: var(--nc-radius-sm); background: var(--nc-bg-elevated); color: var(--nc-text); padding: var(--nc-space-2) var(--nc-space-3); cursor: grab; }
+@media (max-width: 640px) { .nc-mapa-celula { min-height: 2.3rem; padding: 2px; font-size: .55rem; } }

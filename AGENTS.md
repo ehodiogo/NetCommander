@@ -343,6 +343,21 @@ Convenções adotadas:
 
 ---
 
+# Mapa das Salas
+
+Cada sala pode manter um mapa 10×10 independente com as posições das máquinas vinculadas.
+
+Convenções:
+
+* As posições ficam em `Sala.mapa_maquinas`, como JSON de `id_maquina: indice_da_celula` (índices de 0 a 99), preservando o vínculo ManyToMany existente.
+* Alterações do mapa são feitas pelo endpoint autenticado `salvar_mapa_sala` via POST JSON, com CSRF, validação de máquinas da sala, limites da grade e células únicas.
+* A página da sala permite arrastar computadores cadastrados para células; computadores sem posição permanecem na lista de pendentes.
+* O histórico das execuções de sala e o acompanhamento ao vivo mostram o status de cada máquina na mesma posição configurada.
+* Na visualização, a grade e os mapas de resultado cortam as linhas e colunas vazias das bordas; no modo de edição, a grade sempre mostra as 100 células.
+* A opção ocultar/mostrar mapa na sala persiste a preferência localmente por sala.
+
+---
+
 # Segurança
 
 Nunca armazenar:

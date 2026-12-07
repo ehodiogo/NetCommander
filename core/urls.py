@@ -25,6 +25,7 @@ from .views.gerencia import (
     lista_salas,
     remover_maquina,
     sala_detail,
+    salvar_mapa_sala,
 )
 from .views.monitor import monitor, monitor_status
 
@@ -41,6 +42,7 @@ urlpatterns = [
     path("api/executar/<int:sala_id>/<int:comando_id>/", executar_sala, name="executar_sala"),
     path('salas/nova/', criar_sala, name='criar_sala'),
     path('salas/<int:sala_id>/', sala_detail, name='sala_detail'),
+    path('salas/<int:sala_id>/mapa/', salvar_mapa_sala, name='salvar_mapa_sala'),
     path('salas/<int:sala_id>/editar-maquina/<int:maquina_id>/', editar_maquina, name='editar_maquina'),
     path('maquinas/nova/', criar_maquina, name='criar_maquina'),
     path('salas/<int:sala_id>/remover-maquina/<int:maquina_id>/', remover_maquina, name='remover_maquina'),
