@@ -355,7 +355,7 @@ Convenções:
 * O histórico das execuções de sala e o acompanhamento ao vivo mostram o status de cada máquina na mesma posição configurada.
 * Na visualização, a grade e os mapas de resultado cortam as linhas e colunas vazias das bordas; no modo de edição, a grade sempre mostra as 100 células.
 * A opção ocultar/mostrar mapa na sala persiste a preferência localmente por sala.
-* Importações locais de computadores devem ler CSV fora do controle de versão e usar comandos de gerenciamento Django; o CSV da sala 337 fica em `dados/sala_337.csv`, ignorado pelo Git.
+* Importações locais de computadores devem ler CSV fora do controle de versão e usar comandos de gerenciamento Django; os CSVs locais das salas 334 e 337 ficam em `dados/sala_<número>.csv`, ignorados pelo Git.
 
 ---
 
